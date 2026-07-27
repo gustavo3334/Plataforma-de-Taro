@@ -159,6 +159,16 @@ class Settings(BaseSettings):
                 self.public_base_url = origin.rstrip("/")
             if self.frontend_public_url.startswith("http://localhost"):
                 self.frontend_public_url = f"{origin.rstrip('/')}/app/"
+
+        # Vercel Functions expose a read-only application filesystem. The only
+        # writable scratch area is /tmp. Until a managed PostgreSQL DATABASE_URL
+        # is configured, use an ephemeral SQLite database there so the first
+        # deployment can boot and the frontend/API can be exercised.
+        # This is intentionally a bootstrap/development fallback; production data
+        # must use PostgreSQL because /tmp is not persistent across instances.
+        if self.is_vercel and self.database_url.startswith("sqlite"):
+            self.database_url = "sqlite+aiosqlite:////tmp/oraculos.db"
+
         return self
 
     @property
