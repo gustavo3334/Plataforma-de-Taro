@@ -1,0 +1,75 @@
+name: oraculos-keli-kali-production
+
+services:
+  db:
+    image: postgres:17-alpine
+    env_file: ../.env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: always
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: always
+
+  api:
+    image: ${APP_IMAGE}
+    env_file: ../.env
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    expose: ["8000"]
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/system/liveness"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  worker:
+    image: ${APP_IMAGE}
+    env_file: ../.env
+    entrypoint: ["python", "-m", "app.worker"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: always
+
+  caddy:
+    image: caddy:2.9-alpine
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api: {condition: service_healthy}
+    restart: always
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:

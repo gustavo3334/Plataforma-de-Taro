@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 300,
+      "includeFiles": "frontend/**",
+      "excludeFiles": "{backend/tests/**,backups/**,monitoring/**,docs/**,**/__pycache__/**,**/*.db,**/*.sqlite*}"
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/v1/cron/outbox",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/v1/cron/maintenance",
+      "schedule": "0 * * * *"
+    }
+  ]
+}

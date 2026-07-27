@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+oraculos.db
+uploads/*
+!uploads/.gitkeep
+.coverage
+htmlcov/
+.DS_Store

@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+backend/.venv
+backend/oraculos.db
+backend/*.db
+backend/uploads/**
+backups/**
+monitoring/**
+**/__pycache__/**
+**/.pytest_cache/**
+**/*.pyc
+.DS_Store

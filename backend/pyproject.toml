@@ -1,0 +1,14 @@
+[project]
+name = "oraculos-keli-kali-backend"
+version = "1.0.0"
+description = "Backend FastAPI do aplicativo Oráculos com Keli Kali"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
